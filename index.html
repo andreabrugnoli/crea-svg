@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Vector Lab</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="./" aria-label="Vector Lab home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path d="M4 17.5 9.5 4l4 9 6.5-2.5-6 9-4-8.5-6 6.5Z" />
+            </svg>
+          </span>
+          <span>Vector Lab</span>
+        </a>
+        <div class="topbar-status">
+          <span id="fileStatus">Nessuna immagine caricata</span>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <section class="panel upload-panel" aria-labelledby="sourceTitle">
+          <div class="panel-heading">
+            <div>
+              <p class="section-label">Sorgente</p>
+              <h1 id="sourceTitle">Da immagine a SVG</h1>
+            </div>
+            <button class="icon-button" id="resetButton" type="button" title="Reset">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 3-6.7" />
+                <path d="M3 4v5h5" />
+              </svg>
+              <span class="sr-only">Reset</span>
+            </button>
+          </div>
+
+          <label class="drop-zone" id="dropZone">
+            <input id="fileInput" type="file" accept="image/*" />
+            <span class="drop-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d="M12 3v12" />
+                <path d="m7 8 5-5 5 5" />
+                <path d="M5 15v4h14v-4" />
+              </svg>
+            </span>
+            <strong>Trascina un'immagine qui</strong>
+            <span>oppure seleziona PNG, JPG, WebP, GIF o BMP.</span>
+          </label>
+
+          <div class="preview-frame source-frame">
+            <img id="sourcePreview" alt="Anteprima immagine originale" />
+            <div class="empty-state" id="sourceEmpty">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="5" width="18" height="14" rx="2" />
+                <path d="m7 15 3-3 2 2 3-4 2 5" />
+              </svg>
+              <span>Anteprima sorgente</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel controls-panel" aria-labelledby="controlsTitle">
+          <div class="panel-heading compact">
+            <div>
+              <p class="section-label">Controlli</p>
+              <h2 id="controlsTitle">Output vettoriale</h2>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <span class="control-label">Tracciato</span>
+            <div class="segmented" role="radiogroup" aria-label="Tracciato">
+              <button class="segment active" type="button" data-engine="bezier" aria-pressed="true">Bezier</button>
+              <button class="segment" type="button" data-engine="pixel" aria-pressed="false">Pixel</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <span class="control-label">Modalita colore</span>
+            <div class="segmented" role="radiogroup" aria-label="Modalita colore">
+              <button class="segment active" type="button" data-mode="bw" aria-pressed="true">B/N</button>
+              <button class="segment" type="button" data-mode="gray" aria-pressed="false">Grigi</button>
+              <button class="segment" type="button" data-mode="color" aria-pressed="false">Colore</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <span class="control-label">Sfondo</span>
+            <div class="segmented" role="radiogroup" aria-label="Sfondo">
+              <button class="segment active" type="button" data-background="transparent" aria-pressed="true">
+                Trasparente
+              </button>
+              <button class="segment" type="button" data-background="white" aria-pressed="false">Bianco</button>
+            </div>
+          </div>
+
+          <label class="range-control">
+            <span>
+              <span class="control-label">Precisione</span>
+              <output id="detailValue">7</output>
+            </span>
+            <input id="detailInput" type="range" min="1" max="10" value="7" />
+          </label>
+
+          <label class="range-control">
+            <span>
+              <span class="control-label">Semplificazione</span>
+              <output id="simplifyValue">42</output>
+            </span>
+            <input id="simplifyInput" type="range" min="0" max="100" value="42" />
+          </label>
+
+          <div class="button-row">
+            <button class="primary-button" id="generateButton" type="button" disabled>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 2v4" />
+                <path d="M12 18v4" />
+                <path d="M4.9 4.9 7.7 7.7" />
+                <path d="m16.3 16.3 2.8 2.8" />
+                <path d="M2 12h4" />
+                <path d="M18 12h4" />
+                <path d="m4.9 19.1 2.8-2.8" />
+                <path d="m16.3 7.7 2.8-2.8" />
+              </svg>
+              Genera SVG
+            </button>
+            <button class="secondary-button" id="downloadButton" type="button" disabled>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 3v12" />
+                <path d="m7 10 5 5 5-5" />
+                <path d="M5 21h14" />
+              </svg>
+              Scarica SVG
+            </button>
+          </div>
+
+          <dl class="metrics" aria-label="Dettagli conversione">
+            <div>
+              <dt>Dimensione SVG</dt>
+              <dd id="svgSize">-</dd>
+            </div>
+            <div>
+              <dt>Elementi</dt>
+              <dd id="shapeCount">-</dd>
+            </div>
+            <div>
+              <dt>Vista</dt>
+              <dd id="viewBoxSize">-</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section class="panel result-panel" aria-labelledby="resultTitle">
+          <div class="panel-heading">
+            <div>
+              <p class="section-label">Risultato</p>
+              <h2 id="resultTitle">Anteprima SVG</h2>
+            </div>
+            <button class="icon-button" id="copyButton" type="button" title="Copia codice SVG" disabled>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="9" y="9" width="11" height="11" rx="2" />
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+              </svg>
+              <span class="sr-only">Copia codice SVG</span>
+            </button>
+          </div>
+
+          <div class="preview-frame result-frame" id="resultPreview" aria-live="polite">
+            <div class="empty-state" id="resultEmpty">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 19 19 4" />
+                <path d="M7 4h12v12" />
+                <path d="M4 7v13h13" />
+              </svg>
+              <span>Il vettoriale apparira qui</span>
+            </div>
+          </div>
+
+          <div class="log-panel">
+            <div class="log-title">Registro</div>
+            <ol id="logList">
+              <li>Carica un'immagine per iniziare.</li>
+            </ol>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="./vendor/imagetracer_v1.2.6.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>
